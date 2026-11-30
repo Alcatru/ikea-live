@@ -110,6 +110,15 @@
         if (m && m[1] === api.run) opts.onRecord(m[2], data);
       }
     });
+    /* iOS Safari freezes the socket while the phone is locked or the camera app is open, and the dead socket can look
+       "connected" for up to 30 s. When the page comes back after a few seconds away, reconnect at once. */
+    let hiddenAt = 0;
+    const wake = () => {
+      if (Date.now() - hiddenAt < 3000 && client.connected) return;
+      try { client.end(true, {}, () => { try { client.reconnect(); } catch (e) {} }); } catch (e) { try { client.reconnect(); } catch (x) {} }
+    };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else wake(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { hiddenAt = 0; wake(); } });
     api.publishState = (st) => client.publish(CFG.base + "/state", JSON.stringify(st), { qos: 1, retain: true });
     api.publishRecord = (run, id, rec) =>
       client.publish(CFG.base + "/run/" + run + "/p/" + id, JSON.stringify(rec), { qos: 1, retain: true });

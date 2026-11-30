@@ -11,12 +11,15 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* Same look as the big screen: the blue IKEA poster. White type, yellow tag and badges, white cards, map on a white disc. */
-  body { background: #fff; color: var(--ink); min-height: 100svh; }
-  .app { max-width: 460px; margin: 0 auto; min-height: 100svh; display: flex; flex-direction: column; }
+  body { background: #fff; color: var(--ink); min-height: 100vh; min-height: 100svh; }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
   header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; background: var(--blue); color: #fff; }
   header .tagy { font-size: 11px; }
   header .ttl { font: 700 14px var(--sans); flex: 1; }
-  header .st { font: 600 11px var(--sans); display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.75); }
+  header .st { font: 600 11px var(--sans); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: rgba(255,255,255,.75); }
+  header .st .row { display: flex; align-items: center; gap: 6px; }
+  header .ncon { font: 500 10px var(--sans); color: rgba(255,255,255,.6); }
+  header, footer { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   main { flex: 1; padding: 0 16px 8px; }
   .hero { background: var(--blue); color: #fff; margin: 0 -16px 4px; padding: 4px 16px 20px; }
   .hero h1, .hero .step { margin-bottom: 0; }
@@ -48,7 +51,7 @@
   .ctx { display: flex; gap: 12px; align-items: center; background: var(--soft); color: var(--ink); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
   .ctx svg { width: 84px; flex: none; } .ctx p { margin: 0; font-size: 14.5px; line-height: 1.35; }
   footer a { color: inherit; }
-  footer { padding: 12px 16px 20px; font-size: 11px; line-height: 1.5; color: var(--grey); text-align: center; }
+  footer { padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); font-size: 11px; line-height: 1.5; color: var(--grey); text-align: center; }
 </style>
 </head>
 <body>
@@ -56,10 +59,10 @@
   <header>
     <span class="tagy">Live</span>
     <span class="ttl">This room</span>
-    <span class="st"><span class="status-dot" id="dot"></span><span id="stxt">connecting</span></span>
+    <span class="st"><span class="row"><span class="status-dot" id="dot"></span><span id="stxt">connecting</span></span><span class="ncon" id="ncon"></span></span>
   </header>
   <main id="main"><div class="wait">Connecting to the presentation…</div></main>
-  <footer>Student project · Innovation Strategy, University of Fribourg<br><a href="https://github.com/Alcatru" target="_blank" rel="noopener">github.com/Alcatru</a></footer>
+  <footer>The source code is public:<br><a href="https://github.com/Alcatru/ikea-live" target="_blank" rel="noopener">github.com/Alcatru/ikea-live</a></footer>
 </div>
 <script src="lib/mqtt.min.js"></script>
 <script src="js/common.js"></script>
@@ -129,7 +132,12 @@
   const restScreen = () => `<div class="hero"><p class="tagy k">${phase === "end" ? "Thank you" : "Your answer is in"}</p><h1>Look up!</h1></div>
     <div class="look rest">${ICON("up")}<p>${phase === "end" ? "The result is on the big screen." : "Watch the presentation.<br>We'll tell you when to grab your phone again."}</p></div>`;
 
+  function count() {
+    const n = Object.keys(others).length + (rec && rec.a.home ? 1 : 0);
+    const el = document.getElementById("ncon"); if (el) el.textContent = n ? n + " connected" : "";
+  }
   function render(force) {
+    count();
     if (!run) return;
     const rest = resting();
     const key = rest + "|" + phase + "|" + JSON.stringify(rec.a) + "|" + Object.keys(others).length + "|" + JSON.stringify(others).length;
