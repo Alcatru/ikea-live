@@ -162,6 +162,16 @@
   }
   function soon() { if (timer) return; timer = setTimeout(() => { timer = null; render(); }, 300); }
 
+  /* Keep the screen on while this page is open (Screen Wake Lock: Android Chrome, iOS Safari 16.4+).
+     Asked on the first tap, released by the browser when the page is hidden, asked again when it comes back. */
+  let lock = null;
+  async function keepAwake() {
+    if (!("wakeLock" in navigator) || document.hidden || (lock && !lock.released)) return;
+    try { lock = await navigator.wakeLock.request("screen"); } catch (e) { lock = null; }
+  }
+  document.addEventListener("pointerdown", keepAwake, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAwake(); });
+  keepAwake();
   $main.addEventListener("click", (e) => {
     const b = e.target.closest(".opt"); if (!b) return;
     rec.a[b.parentElement.dataset.q] = b.dataset.v; save();
