@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0058a3">
+<meta name="color-scheme" content="only light">
 <title>IKEA live · This room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +12,7 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* Same look as the big screen: the blue IKEA poster. White type, yellow tag and badges, white cards, map on a white disc. */
+  :root { color-scheme: only light; }
   body { background: #fff; color: var(--ink); min-height: 100vh; min-height: 100svh; }
   .app { max-width: 460px; margin: 0 auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
   header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; background: var(--blue); color: #fff; }
@@ -30,8 +32,8 @@
   .step .badge { font-size: 16px; width: 32px; height: 32px; }
   .step h1 { margin: 0; font-size: 25px; }
   .mapbox { margin: 10px auto 6px; width: min(100%, 380px); animation: rise .5s ease-out both; }
-  .mapbox.sm { width: min(58%, 34svh, 240px); }   /* gut-feeling vote pending: small map so the question fits on screen */
-  @media (max-height: 620px) { .mapbox.sm { width: 26svh; margin-top: 4px; } .hero h1 { font-size: 24px; } .hero { padding-bottom: 12px; } }
+  .mapbox.sm { width: min(58%, 210px); width: min(58%, 34vh, 240px); width: min(58%, 34svh, 240px); }   /* gut-feeling vote pending: small map so the question fits on screen */
+  @media (max-height: 620px) { .mapbox.sm { width: 150px; width: 26vh; width: 26svh; margin-top: 4px; } .hero h1 { font-size: 24px; } .hero { padding-bottom: 12px; } }
   .one { font: 700 16px/1.35 var(--sans); margin: 14px 0; animation: rise .45s ease-out both; }
   .one .sticker { font-size: 15px; background: var(--blue); color: #fff; }
   .one.muted { color: var(--grey); font-weight: 600; font-size: 13.5px; text-align: center; }
