@@ -162,8 +162,33 @@
      the slide show (or preload it), so a one-shot "drive on load" is not enough: we also drive each time the frame becomes
      visible again. Forward only (force=1 allows going back, used on the join slide). */
   let decided = false;
+  /* PowerPoint preloads the NEXT slide, add-in included: the page then thinks it is on screen one slide too early.
+     Inside PowerPoint (the add-in passes &slide=<its slide id>), ask Office which slide is really shown and drive only
+     on our own slide. If Office cannot tell, fall back to the old behaviour (drive when visible). */
+  const mySlide = Q.get("slide");
+  let onMySlide = !mySlide;
+  if (mySlide) {
+    const fallback = () => { if (!onMySlide) { onMySlide = true; decided = false; maybeDrive(); } };
+    const poll = () => {
+      try {
+        Office.context.document.getSelectedDataAsync(Office.CoercionType.SlideRange, (r) => {
+          if (r.status !== "succeeded") return fallback();
+          const sl = (r.value && r.value.slides) || [];
+          const now = sl.some((x) => String(x.id) === String(mySlide));
+          if (now && !onMySlide) { onMySlide = true; decided = false; setTimeout(maybeDrive, 100); }
+          else if (!now) onMySlide = false;
+        });
+      } catch (e) { fallback(); }
+    };
+    const s = document.createElement("script");
+    s.src = "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
+    s.onload = () => { try { Office.onReady(() => { if (!Office.context || !Office.context.document) return fallback(); poll(); setInterval(poll, 400); }); } catch (e) { fallback(); } };
+    s.onerror = fallback;
+    document.head.appendChild(s);
+    setTimeout(() => { if (!window.Office || !Office.context) fallback(); }, 10000);
+  }
   function maybeDrive() {
-    if (decided || !drive || !pPhase || !net || !net.connected) return;
+    if (decided || !drive || !pPhase || !net || !net.connected || !onMySlide) return;
     if (document.visibilityState === "hidden") return;
     decided = true;
     const cur = gState ? PHASES.indexOf(gState.phase) : -1, want = PHASES.indexOf(pPhase);

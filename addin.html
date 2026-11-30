@@ -21,12 +21,12 @@
 /* The slide stores its moment in the add-in settings ("phase"); the frame then simply shows screen.html for that moment.
    Inserted by hand: pick the moment once, it is saved in the presentation. */
 (function () {
-  function go(phase) { location.replace("screen.html?phase=" + phase + (phase === "join" ? "&force=1" : "")); }
+  function go(phase, slide) { location.replace("screen.html?phase=" + phase + (phase === "join" ? "&force=1" : "") + (slide ? "&slide=" + encodeURIComponent(slide) : "")); }
   function start() {
-    let phase = null;
-    try { phase = Office.context.document.settings.get("phase"); } catch (e) {}
+    let phase = null, slide = null;
+    try { phase = Office.context.document.settings.get("phase"); slide = Office.context.document.settings.get("slide"); } catch (e) {}
     const q = new URLSearchParams(location.search).get("phase");
-    if (phase || q) return go(phase || q);
+    if (phase || q) return go(phase || q, slide);
     document.getElementById("pick").hidden = false;
     document.getElementById("pick").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
