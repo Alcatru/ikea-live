@@ -51,7 +51,7 @@
   .ctx { display: flex; gap: 12px; align-items: center; background: var(--soft); color: var(--ink); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
   .ctx svg { width: 84px; flex: none; } .ctx p { margin: 0; font-size: 14.5px; line-height: 1.35; }
   footer a { color: inherit; }
-  footer { padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); font-size: 11px; line-height: 1.5; color: var(--grey); text-align: center; }
+  footer { padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); font-size: min(11px, 2.4vw); line-height: 1.5; color: var(--grey); text-align: center; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -62,7 +62,7 @@
     <span class="st"><span class="row"><span class="status-dot" id="dot"></span><span id="stxt">connecting</span></span><span class="ncon" id="ncon"></span></span>
   </header>
   <main id="main"><div class="wait">Connecting to the presentation…</div></main>
-  <footer>Public source code: <a href="https://github.com/Alcatru/ikea-live" target="_blank" rel="noopener">github.com/Alcatru/ikea-live</a><br>University of Fribourg</footer>
+  <footer>Public source code: <a href="https://github.com/Alcatru/ikea-live" target="_blank" rel="noopener">github.com/Alcatru/ikea-live</a> · University of Fribourg</footer>
 </div>
 <script src="lib/mqtt.min.js"></script>
 <script src="js/common.js"></script>
