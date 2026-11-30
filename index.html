@@ -186,6 +186,7 @@
   });
 
   const net = IKL.connect({
+    wakeReconnect: true,
     onStatus(on) {
       document.getElementById("dot").classList.toggle("on", on);
       document.getElementById("stxt").textContent = on ? "live" : "reconnecting";

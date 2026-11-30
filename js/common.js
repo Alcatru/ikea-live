@@ -117,8 +117,10 @@
       if (Date.now() - hiddenAt < 3000 && client.connected) return;
       try { client.end(true, {}, () => { try { client.reconnect(); } catch (e) {} }); } catch (e) { try { client.reconnect(); } catch (x) {} }
     };
-    document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else wake(); });
-    window.addEventListener("pageshow", (e) => { if (e.persisted) { hiddenAt = 0; wake(); } });
+    if (opts.wakeReconnect) {   // phones only: the screen must never drop its socket at the moment it drives the phones
+      document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else wake(); });
+      window.addEventListener("pageshow", (e) => { if (e.persisted) { hiddenAt = 0; wake(); } });
+    }
     api.publishState = (st) => client.publish(CFG.base + "/state", JSON.stringify(st), { qos: 1, retain: true });
     api.publishRecord = (run, id, rec) =>
       client.publish(CFG.base + "/run/" + run + "/p/" + id, JSON.stringify(rec), { qos: 1, retain: true });

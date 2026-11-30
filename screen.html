@@ -180,7 +180,7 @@
   })(performance.now());
   var net = null;
   net = IKL.connect({
-    onStatus(on) { if (on && !everOn) { everOn = true; if (offline && Q.get("offline") !== "1") { offline = false; } } document.getElementById("dot").classList.toggle("on", on); if (on) setTimeout(maybeDrive, 1200); },
+    onStatus(on) { if (on && !everOn) { everOn = true; if (offline && Q.get("offline") !== "1") { offline = false; } } document.getElementById("dot").classList.toggle("on", on); if (on) { decided = false; setTimeout(maybeDrive, 1200); } },
     onState(st) { if (!gState || st.run !== gState.run) records = {}; gState = st; maybeDrive(); soon(); },
     onRecord(id, rec) { if (rec) records[id] = rec; else delete records[id]; soon(); },
   });
