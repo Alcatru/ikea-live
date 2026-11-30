@@ -148,7 +148,7 @@
         <div><span class="pill endpill">${ta ? `<span>${(dy >= 0 ? "+" : "") + dy}</span> points for “change” since the start` : "Vote on your phone."}</span>${voted(ta).replace("div","span").replace("</div>","</span>")}</div></div>`;
     }
   }
-  setTimeout(() => { if (!everOn && !demo && !offline) { offline = true; render(); } }, 7000);
+  // v11 final: no automatic switch to a show of hands (Edwin will have network). ?offline=1 still forces it by hand.
   function soon() { if (timer) return; timer = setTimeout(() => { timer = null; render(); }, 250); } // throttle, not debounce: a burst of answers must not freeze the screen
 
   if (demo) {

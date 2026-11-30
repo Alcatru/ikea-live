@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0058a3">
 <title>IKEA live · This room</title>
+<link rel="preconnect" href="https://broker.hivemq.com:8884" crossorigin>
+<link rel="dns-prefetch" href="https://broker.hivemq.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -74,6 +76,7 @@
   document.head.insertAdjacentHTML("beforeend", `<style>${ROOMMAP_CSS}</style>`);
   const $main = document.getElementById("main");
   let phase = null, run = null, id = null, rec = null, shown = null, others = {}, timer = null;
+  let pendingHome = null, everOn = false;   // answer given before the first connection is up (the first connection can take a few seconds)
 
   function save() {
     store.set("rec:" + run, { id, rec });
@@ -138,7 +141,13 @@
   }
   function render(force) {
     count();
-    if (!run) return;
+    if (!run) {   // not connected yet: ask "Where do you live?" right away instead of a waiting screen
+      if (!rec) rec = { a: {} };
+      $main.innerHTML = pendingHome
+        ? `<div class="hero"><p class="tagy k">Hej!</p><h1>You're in.</h1></div><div class="wait">Joining the room…</div>`
+        : `<div class="hero"><p class="tagy k">Hej! Two taps, anonymous</p><h1>Where do you live?</h1></div><div style="height:12px"></div>${question("home").replace(/<div class="q">.*?<\/div>/, "")}`;
+      shown = null; return;
+    }
     const rest = resting();
     const key = rest + "|" + phase + "|" + JSON.stringify(rec.a) + "|" + Object.keys(others).length + "|" + JSON.stringify(others).length;
     if (!force && key === shown) return;
@@ -174,6 +183,7 @@
   keepAwake();
   $main.addEventListener("click", (e) => {
     const b = e.target.closest(".opt"); if (!b) return;
+    if (!run) { if (b.parentElement.dataset.q === "home") { pendingHome = b.dataset.v; rec.a.home = b.dataset.v; render(true); } return; }
     rec.a[b.parentElement.dataset.q] = b.dataset.v; save();
     const answeredPhase = phase; answeredAt[answeredPhase] = Date.now();
     setTimeout(() => { if (phase === answeredPhase) render(true); }, SETTLE + 50);
@@ -185,7 +195,8 @@
     wakeReconnect: true,
     onStatus(on) {
       document.getElementById("dot").classList.toggle("on", on);
-      document.getElementById("stxt").textContent = on ? "live" : "reconnecting";
+      if (on) everOn = true;
+      document.getElementById("stxt").textContent = on ? "live" : (everOn ? "reconnecting" : "connecting");
       if (on && run && rec && rec.a.home) save();
     },
     onState(st) {
@@ -195,12 +206,15 @@
       if (prevPhase && prevPhase !== phase && NEED[phase] && navigator.vibrate) try { navigator.vibrate([60, 80, 60]); } catch (x) {} // a new question
       if (newRun) {
         others = {}; ensureRecord();
+        if (pendingHome && !rec.a.home) { rec.a.home = pendingHome; save(); }
+        pendingHome = null;
         if (PHASES.indexOf(phase) > 1 && !rec.a.before) rec.late = true; // joined after Step 0: no "before" vote
       }
       render(true);
     },
     onRecord(rid, r) { if (rid === id) return; if (r) others[rid] = r; else delete others[rid]; soon(); },
   });
+  render();
 })();
 </script>
 </body>

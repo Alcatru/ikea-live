@@ -83,7 +83,7 @@
   /* Thin wrapper around mqtt.js. onState(state), onRecord(id, rec). */
   function connect(opts) {
     const client = mqtt.connect(CFG.broker, {
-      clientId: "ikl_" + uid(), clean: true, reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 30,
+      clientId: "ikl_" + uid(), clean: true, reconnectPeriod: 1000, connectTimeout: 6000, keepalive: 30,
     });
     const api = { client, state: null, run: null, connected: false };
     const recTopic = (run) => CFG.base + "/run/" + run + "/p/+";
