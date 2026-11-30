@@ -43,8 +43,8 @@
 
   const QUESTIONS = {
     before: {
-      q: "Still the right model today?",
-      opts: [["keep", "keep", "Yes, keep it"], ["change", "change", "No, change it"], ["unsure", "unsure", "Not sure"]],
+      q: "IKEA's huge stores outside town, that you drive to: still the right model?",
+      opts: [["keep", "keep", "Yes, keep it"], ["change", "change", "No, IKEA should change"], ["unsure", "unsure", "Not sure"]],
     },
     home: {
       q: "Where do you live?",
@@ -59,7 +59,7 @@
       opts: [["fine", "fine", "Fine"], ["meh", "meh", "Meh"], ["angry", "angry", "I want it now"]],
     },
   };
-  QUESTIONS.after = { q: "And now: big stores outside the city. Still the right model?", opts: QUESTIONS.before.opts };
+  QUESTIONS.after = { q: "And now: IKEA's huge stores outside town, that you drive to. Still the right model?", opts: QUESTIONS.before.opts };
 
   /* Store zones, one per Step. */
   const ZONES = {

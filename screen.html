@@ -145,7 +145,7 @@
       root.innerHTML = `<div class="stage full"><div><span class="tagy">${Zd.step}</span></div><h1 style="margin:.4em 0 .5em;font-size:2.3em;white-space:nowrap">Big stores outside the city: still the right model?</h1>
         <div class="legend" style="margin:0 0 2vw">${sw("rgba(255,255,255,.45)", "Before we started")}${sw("var(--yellow)", "Now")}</div>
         <div class="rows">${rows}</div>
-        <div><span class="pill endpill">${ta ? `<span>${(dy >= 0 ? "+" : "") + dy}</span> points for “change it” since the start` : "Vote on your phone."}</span>${voted(ta).replace("div","span").replace("</div>","</span>")}</div></div>`;
+        <div><span class="pill endpill">${ta ? `<span>${(dy >= 0 ? "+" : "") + dy}</span> points for “change” since the start` : "Vote on your phone."}</span>${voted(ta).replace("div","span").replace("</div>","</span>")}</div></div>`;
     }
   }
   setTimeout(() => { if (!everOn && !demo && !offline) { offline = true; render(); } }, 7000);
