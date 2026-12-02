@@ -84,6 +84,10 @@
   let pendingHome = null, everOn = false;
   let confirm = null;   // { k, t }: the answer just given, shown on the map for SETTLE ms
   let editing = null;   // question reopened with "Change my answer"
+  /* A reloaded page does not know the session until the broker answers. If this phone already answered in the last
+     session it saw, show "Reconnecting…" meanwhile instead of asking "Where do you live?" again. */
+  const lastRun = store.get("last"), lastRec = lastRun && store.get("rec:" + lastRun);
+  const returning = !!(lastRec && lastRec.rec && lastRec.rec.a && lastRec.rec.a.home);
 
   function save() {
     store.set("rec:" + run, { id, rec });
@@ -150,9 +154,10 @@
   }
   function draw(force) {
     count();
-    if (!run) {   // not connected yet: ask "Where do you live?" right away
+    if (!run) {   // not connected yet: a newcomer is asked "Where do you live?" right away
       if (!rec) rec = { a: {} };
-      $main.innerHTML = pendingHome ? `<div class="rest"><h1 tabindex="-1">You're in.</h1><p>Joining the room…</p></div>` : bands("home");
+      $main.innerHTML = returning ? `<div class="rest"><h1 tabindex="-1">Welcome back.</h1><p>Reconnecting…</p></div>`
+        : pendingHome ? `<div class="rest"><h1 tabindex="-1">You're in.</h1><p>Joining the room…</p></div>` : bands("home");
       $foot.hidden = true; shown = null; return true;
     }
     const k = need(), a = rec.a;
@@ -205,7 +210,7 @@
       if (prevPhase !== phase) { confirm = null; editing = null; }   // a new moment always wins over the confirmation
       if (prevPhase && prevPhase !== phase && need() && navigator.vibrate) try { navigator.vibrate([60, 80, 60]); } catch (x) {}
       if (newRun) {
-        others = {}; ensureRecord();
+        others = {}; ensureRecord(); store.set("last", run);
         if (pendingHome && !rec.a.home) { rec.a.home = pendingHome; save(); confirm = { k: "home", t: Date.now() }; settleLater(); }
         pendingHome = null;
         if (PHASES.indexOf(phase) > 1 && !rec.a.before) rec.late = true; // joined after Step 0: no "before" vote
