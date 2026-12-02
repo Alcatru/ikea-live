@@ -45,6 +45,8 @@
   .rows .fl { height: 100%; border-radius: 1vw; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
   .rows .l span { font: 700 1.05em var(--grot); text-align: right; }
   .muted { color: rgba(255,255,255,.6); }
+  .first { display: flex; align-items: center; gap: .5em; font: 800 2.4em/1.15 var(--sans); color: var(--yellow); margin: .4em 0 .6em; }
+  .first .ico { width: 1.9em; height: 1.9em; flex: none; }
   .hands { display: flex; align-items: center; gap: .7em; margin-top: 1.2vw; }
   .hands .ico { width: 2.6em; height: 2.6em; color: var(--yellow); flex: none; }
   .vpill { position: absolute; right: 2vw; bottom: 2.4vw; background: #fff; color: var(--ink); font: 500 1.05em var(--grot); letter-spacing: -.01em; padding: .3em .95em .3em .8em; border-radius: 3em; display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; box-shadow: 0 .4vw 1vw rgba(0,0,0,.18); }
@@ -87,9 +89,11 @@
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
   const sum = (o) => Object.values(o).reduce((s, x) => s + x, 0);
   const sw = (c, t) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`;
+  const km = (k, c, t) => `<span>${keyMark(k, c)}${t}</span>`;
+  const waiting = `<p class="first">${ICON("hand")}<span>Waiting for<br>the first vote</span></p>`;
   const LEG = {
-    got: `<div class="legend">${sw("var(--blue)", "Own car")}${sw("var(--yellow)", "No own car")}</div>`,
-    react: `<div class="legend">${sw("var(--green)", "Fine")}${sw("#f28c28", "Meh")}${sw("var(--red)", "Want it now")}</div>`,
+    got: `<div class="legend">${km("car", "var(--blue)", "Own car")}${km("nocar", "var(--yellow)", "No own car")}</div>`,
+    react: `<div class="legend">${km("fine", "var(--green)", "Fine")}${km("meh", "#f28c28", "Meh")}${km("angry", "var(--red)", "Want it now")}</div>`,
   };
   const sticker = (t) => `<div><span class="sticker take">${t}</span></div>`;
 
@@ -120,15 +124,15 @@
       root.innerHTML = panel("Big stores outside the city: still the right model?", "", "", hands("Hands up if IKEA should <b>change it</b>.") + hands("Hands up if IKEA should <b>keep it</b>."));
     } else if (ph === "s0") {
       const g = sum(T.got), noCar = g - (T.got.car || 0);
-      root.innerHTML = panel("How did your last<br>furniture get home?", `<div class="num">${pct(noCar, g)}<small>%</small></div>`,
-        "of you did <b>not</b> use your own car.", LEG.got + sticker("The blue box assumes you have one."), voted(g));
+      root.innerHTML = panel("How did your last<br>furniture get home?", g ? `<div class="num">${pct(noCar, g)}<small>%</small></div>` : waiting,
+        g ? "of you did <b>not</b> use your own car." : "", LEG.got + (g ? sticker("The blue box assumes you have one.") : ""), voted(g));
     } else if (ph === "s1") {
       root.innerHTML = panel("Cities grow.", `<div class="num">${pct(T.home.centre || 0, homes)}<small>%</small></div>`, "of this room lives in a city centre.");
     } else if (ph === "s2") {
       root.innerHTML = panel("A Planning Studio opens in town.", `<div class="num">${T.home.centre || 0}</div>`, "of you could walk there.");
     } else if (ph === "s3") {
       const r = sum(T.react), unhappy = (T.react.meh || 0) + (T.react.angry || 0);
-      root.innerHTML = panel("Not in stock.<br>Delivered later.", `<div class="num">${pct(unhappy, r)}<small>%</small></div>`, "of you are not OK with waiting.", LEG.react, voted(r));
+      root.innerHTML = panel("Not in stock.<br>Delivered later.", r ? `<div class="num">${pct(unhappy, r)}<small>%</small></div>` : waiting, r ? "of you are not OK with waiting." : "", LEG.react, voted(r));
     } else if (ph === "s4") {
       root.innerHTML = panel("Will it fit?", "", "", "");
     } else if (ph === "s5") {

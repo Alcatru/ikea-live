@@ -24,6 +24,21 @@
     return "#3a3a3a";
   }
 
+  const SHAPES = { fine: "c", meh: "s", angry: "t", car: "c", nocar: "d" };
+  function shapeOf(rec, i) {
+    const a = rec.a || {};
+    if (i >= ORDER.indexOf("s3") && a.react) return SHAPES[a.react];
+    if (i >= ORDER.indexOf("s0") && a.got) return SHAPES[a.got === "car" ? "car" : "nocar"];
+    return "c";
+  }
+  function mark(k, x, y, r, attrs) {
+    if (k === "s") return `<rect x="${x - r * .9}" y="${y - r * .9}" width="${r * 1.8}" height="${r * 1.8}" rx="1" ${attrs}/>`;
+    if (k === "t") return `<path d="M${x} ${y - r * 1.25} L${x + r * 1.2} ${y + r * .9} H${x - r * 1.2} Z" stroke-linejoin="round" ${attrs}/>`;
+    if (k === "d") return `<path d="M${x} ${y - r * 1.3} L${x + r * 1.3} ${y} L${x} ${y + r * 1.3} L${x - r * 1.3} ${y} Z" stroke-linejoin="round" ${attrs}/>`;
+    return `<circle cx="${x}" cy="${y}" r="${r}" ${attrs}/>`;
+  }
+  window.keyMark = (k, c) => `<svg class="key" viewBox="0 0 20 20" aria-hidden="true">${mark(SHAPES[k], 10, 10, 7, `fill="${c}" stroke="#fff" stroke-width="5"`)}${mark(SHAPES[k], 10, 10, 7, `fill="${c}" stroke="#111" stroke-width="1.4"`)}</svg>`;
+
   window.roomMap = function (phase, records, meId, o = {}) {
     const i = Math.max(0, ORDER.indexOf(phase));
     const at = (p) => i >= ORDER.indexOf(p);
@@ -74,9 +89,9 @@
       const r = records[id]; if (!r || !r.a || !r.a.home) continue;
       const [x, y] = pos(id, r.a.home, grown), c = colour(r, i);
       const isNew = !seen.has(id); seen.add(id);
-      if (id === meId) { me = `<g class="me"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5" class="ping" style="transform-origin:${x}px ${y}px"/><circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="var(--ink)" stroke-width="3" filter="url(#sh)"/>
+      if (id === meId) { const c = i < ORDER.indexOf("s0") ? "var(--yellow)" : colour(r, i); me = `<g class="me"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5" class="ping" style="transform-origin:${x}px ${y}px"/>${mark(shapeOf(r, i), x, y, 9, `fill="${c}" stroke="var(--ink)" stroke-width="3" filter="url(#sh)"`)}
         <path d="M${x} ${y - 13} l-6 -10 h12 z" fill="var(--ink)"/><text x="${x}" y="${y - 27}" class="you">YOU</text></g>`; continue; }
-      s += `<circle cx="${x}" cy="${y}" r="${o.big ? 6.5 : 6}" fill="${c}" stroke="#fff" stroke-width="2" filter="url(#sh)" class="${isNew ? "drop" : ""}" style="animation-delay:${isNew ? (k++ % 12) * 60 : 0}ms"/>`;
+      s += mark(shapeOf(r, i), x, y, o.big ? 7 : 6.5, `fill="${c}" stroke="#111" stroke-width="1.5" filter="url(#sh)" class="${isNew ? "drop" : ""}" style="animation-delay:${isNew ? (k++ % 12) * 60 : 0}ms"`);
     }
     return s + labels + me + "</svg>";
   };
